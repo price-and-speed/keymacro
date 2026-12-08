@@ -5,6 +5,7 @@
 ; {
 ;   "keyDelay": 20,            global delay between keys, ms
 ;   "panicKey": "^!Esc",       aborts a running macro
+;   "paused": 0,               master switch (1 = all macros off)
 ;   "macros": [
 ;     { "name": "...", "hotkey": "^!1", "enabled": 1, "delay": "",
 ;       "steps": [ { "type": "Send|Type|Wait|Repeat", "value": ..., "span": 1 } ] }
@@ -14,7 +15,7 @@ class Store {
     static Path := A_ScriptDir "\macros.json"
     static data := Map()
 
-    static Defaults() => Map("keyDelay", 20, "panicKey", "^!Esc", "macros", [])
+    static Defaults() => Map("keyDelay", 20, "panicKey", "^!Esc", "paused", 0, "macros", [])
 
     static Load() {
         d := Store.Defaults()

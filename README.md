@@ -20,6 +20,8 @@ Built with AutoHotkey v2 for Windows.
   - **Repeat**: repeat the previous *Span* steps *Value* more times.
 - **Test** waits 3 seconds so you can click into the target field, then runs it.
 - Closing the window leaves macros active in the tray.
+- **Master switch** at the top of the window (or tray > *Pause all macros*) turns every macro hotkey off or on.
+  The setting is remembered between runs.
 
 ## Safety
 

@@ -11,6 +11,8 @@ SendMode "Event"
 Store.Load()
 app := MainGui()
 SetupTray(app)
+Runner.Paused := ToInt(Store.data["paused"], 0) ? true : false
+UpdateTray()
 Hotkeys.Apply()
 app.Show()
 
@@ -18,7 +20,7 @@ SetupTray(app) {
     t := A_TrayMenu
     t.Delete()
     t.Add("Open KeyMacro", (*) => app.Show())
-    t.Add("Pause all macros", (name, *) => TogglePause(name))
+    t.Add("Pause all macros", (*) => app.SetPaused(!Runner.Paused))
     t.Add("Abort running macro", (*) => Runner.AbortNow())
     t.Add()
     if !A_IsAdmin
@@ -29,9 +31,12 @@ SetupTray(app) {
     A_IconTip := "KeyMacro"
 }
 
-TogglePause(name) {
-    Runner.Paused := !Runner.Paused
-    A_TrayMenu.ToggleCheck(name)
+; Keeps the tray menu check mark and tooltip in step with the master switch.
+UpdateTray() {
+    if Runner.Paused
+        A_TrayMenu.Check("Pause all macros")
+    else
+        A_TrayMenu.Uncheck("Pause all macros")
     A_IconTip := "KeyMacro" (Runner.Paused ? " (paused)" : "")
 }
 

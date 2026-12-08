@@ -5,7 +5,11 @@ class MainGui {
     __New() {
         g := this.g := Gui(, "KeyMacro")
         g.SetFont("s10", "Segoe UI")
-        this.lv := g.Add("ListView", "w620 r12 Grid -Multi NoSort", ["Name", "Hotkey", "On", "Steps"])
+        this.status := g.Add("Text", "w420 Section +0x200 h30", "")
+        this.status.SetFont("s12 bold")
+        this.master := g.Add("Button", "ys w190 h30", "")
+        this.master.OnEvent("Click", (*) => this.SetPaused(!Runner.Paused))
+        this.lv := g.Add("ListView", "xm w620 r12 Grid -Multi NoSort", ["Name", "Hotkey", "On", "Steps"])
         this.lv.OnEvent("DoubleClick", (*) => this.EditSelected())
         g.Add("Button", "xm Section w95", "Add").OnEvent("Click", (*) => this.AddNew())
         g.Add("Button", "ys w95", "Edit").OnEvent("Click", (*) => this.EditSelected())
@@ -19,7 +23,24 @@ class MainGui {
 
     Show() {
         this.Refresh()
+        this.UpdateMaster()
         this.g.Show()
+    }
+
+    ; Master switch: when off, no macro hotkey fires (the panic key still works).
+    SetPaused(paused) {
+        Runner.Paused := paused
+        Store.data["paused"] := paused ? 1 : 0
+        Store.Save()
+        this.UpdateMaster()
+        UpdateTray()
+    }
+
+    UpdateMaster() {
+        on := !Runner.Paused
+        this.status.Value := on ? "Macros are ON" : "Macros are OFF"
+        this.status.SetFont(on ? "cGreen" : "cRed")
+        this.master.Text := on ? "Turn OFF" : "Turn ON"
     }
 
     Refresh() {
