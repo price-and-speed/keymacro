@@ -3,7 +3,7 @@
 ; ---------------------------------------------------------------- main window
 class MainGui {
     __New() {
-        g := this.g := Gui(, "KeyMacro")
+        g := this.g := Gui(, "KeyMacro " APP_VERSION)
         g.SetFont("s10", "Segoe UI")
         this.status := g.Add("Text", "w520 Section +0x200 h30", "")
         this.status.SetFont("s12 bold")
@@ -475,6 +475,9 @@ class SettingsGui {
         try this.panic.Value := Store.data["panicKey"]
         this.startup := g.Add("Checkbox", "xm", "Start KeyMacro with Windows")
         this.startup.Value := Startup.Enabled() ? 1 : 0
+        this.upd := g.Add("Checkbox", "xm Section", "Check for updates on start")
+        this.upd.Value := ToInt(Store.data.Get("checkUpdates", 1), 1)
+        g.Add("Button", "ys w120", "Check now").OnEvent("Click", (*) => Updater.Check(true))
         g.Add("Text", "xm w400 cGray", "Pick a panic combo you won't type by accident. Raise the delay if the target app drops keys.")
         g.Add("Button", "xm Section w100 Default", "Save").OnEvent("Click", (*) => this.Save())
         g.Add("Button", "ys w100", "Cancel").OnEvent("Click", (*) => this.Close())
@@ -491,6 +494,7 @@ class SettingsGui {
 
     Save() {
         Store.data["keyDelay"] := ToInt(this.delay.Value, 20)
+        Store.data["checkUpdates"] := this.upd.Value ? 1 : 0
         if this.panic.Value != ""
             Store.data["panicKey"] := this.panic.Value
         if (this.startup.Value ? true : false) != Startup.Enabled()

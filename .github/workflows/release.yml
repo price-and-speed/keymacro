@@ -1,0 +1,52 @@
+name: release
+
+# Push a tag like v1.2.0 to build KeyMacro.exe and publish it as a GitHub Release.
+# The in-app updater looks for KeyMacro.exe and KeyMacro.exe.sha256 on the latest release.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Stamp version from tag
+        shell: pwsh
+        run: |
+          $v = "${{ github.ref_name }}".TrimStart('v')
+          if ($v -notmatch '^\d+\.\d+\.\d+$') { throw "Tag must look like v1.2.3" }
+          $f = "KeyMacro.ahk"
+          $t = Get-Content $f -Raw
+          $t = $t -replace '(?m)^;@Ahk2Exe-SetVersion .*$', ";@Ahk2Exe-SetVersion $v"
+          $t = $t -replace '(?m)^APP_VERSION := ".*"$', "APP_VERSION := `"$v`""
+          Set-Content $f $t -NoNewline
+
+      - name: Fetch AutoHotkey v2 runtime and Ahk2Exe
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory tools | Out-Null
+          Invoke-WebRequest https://github.com/AutoHotkey/AutoHotkey/releases/download/v2.0.19/AutoHotkey_2.0.19.zip -OutFile tools/ahk.zip
+          Invoke-WebRequest https://github.com/AutoHotkey/Ahk2Exe/releases/download/Ahk2Exe1.1.37.02a2/Ahk2Exe1.1.37.02a2.zip -OutFile tools/a2e.zip
+          Expand-Archive tools/ahk.zip tools/ahk
+          Expand-Archive tools/a2e.zip tools/a2e
+
+      - name: Build
+        shell: pwsh
+        run: |
+          $base = (Resolve-Path tools/ahk/AutoHotkey64.exe).Path
+          ./build.ps1 -Ahk2Exe (Resolve-Path tools/a2e/Ahk2Exe.exe).Path -Base $base
+          $h = (Get-FileHash dist/KeyMacro.exe -Algorithm SHA256).Hash.ToLower()
+          "$h  KeyMacro.exe" | Set-Content dist/KeyMacro.exe.sha256 -Encoding ascii
+
+      - name: Publish release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" dist/KeyMacro.exe dist/KeyMacro.exe.sha256 macros.example.json `
+            --title "KeyMacro ${{ github.ref_name }}" --generate-notes

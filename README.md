@@ -64,3 +64,16 @@ lib/Util.ahk     helpers
 
 `build.ps1` compiles `dist/KeyMacro.exe` (no AutoHotkey needed on the target PC). It needs
 [Ahk2Exe](https://github.com/AutoHotkey/Ahk2Exe/releases); pass `-Ahk2Exe <path>` if it is not in a standard location.
+
+## Releases and updates
+
+Install: download `KeyMacro.exe` from the [latest release](https://github.com/price-and-speed/keymacro/releases/latest)
+and put it in its own folder (`macros.json` is created next to it). Windows SmartScreen may warn because the exe is unsigned.
+
+The exe checks for a newer release 3 seconds after start (turn this off in Settings), and also from
+Settings > *Check now* or the tray menu > *Check for updates*. An update downloads `KeyMacro.exe`, verifies its
+SHA-256 against `KeyMacro.exe.sha256` from the same release, swaps it in and restarts. `macros.json` is never touched.
+Running from source (`KeyMacro.ahk`) does not self-update; use `git pull`.
+
+To publish a release: `git tag v1.2.0 && git push origin v1.2.0`. The `release` workflow stamps the version,
+builds the exe and publishes it. Anyone who can push tags can push code to every install, so protect the repo.
