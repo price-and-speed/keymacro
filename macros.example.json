@@ -1,0 +1,21 @@
+{
+  "keyDelay": 20,
+  "panicKey": "^!Esc",
+  "macros": [
+    {
+      "name": "Fill row (example)",
+      "hotkey": "^!1",
+      "enabled": 1,
+      "delay": "",
+      "steps": [
+        { "type": "Type", "value": "ABC123", "span": 1 },
+        { "type": "Send", "value": "{Tab}", "span": 1 },
+        { "type": "Wait", "value": 200, "span": 1 },
+        { "type": "Type", "value": "Pending", "span": 1 },
+        { "type": "Send", "value": "{Tab}{Tab}", "span": 1 },
+        { "type": "Wait", "value": 500, "span": 1 },
+        { "type": "Send", "value": "{Enter}", "span": 1 }
+      ]
+    }
+  ]
+}
