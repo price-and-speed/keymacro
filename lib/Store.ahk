@@ -8,6 +8,8 @@
 ;   "paused": 0,               master switch (1 = all macros off)
 ;   "macros": [
 ;     { "name": "...", "hotkey": "^!1", "enabled": 1, "delay": "",
+;       "window": "",          only active in this window ("" = anywhere), e.g. "ahk_exe notepad.exe"
+;       "counter": 1,          next value for {{Counter}}
 ;       "steps": [ { "type": "Send|Type|Wait|Repeat", "value": ..., "span": 1 } ] }
 ;   ]
 ; }
@@ -36,7 +38,7 @@ class Store {
     }
 
     static Normalise(m) {
-        for k, def in Map("name", "Macro", "hotkey", "", "enabled", 1, "delay", "")
+        for k, def in Map("name", "Macro", "hotkey", "", "enabled", 1, "delay", "", "window", "", "counter", 1)
             if !m.Has(k)
                 m[k] := def
         if !m.Has("steps")

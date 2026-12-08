@@ -23,6 +23,16 @@ Built with AutoHotkey v2 for Windows.
 - **Master switch** at the top of the window (or tray > *Pause all macros*) turns every macro hotkey off or on.
   The setting is remembered between runs.
 
+- **Only in window**: restrict a macro to one app. Click **Pick...**, then click the target window within 3 seconds (it fills in `ahk_exe app.exe`), or type part of a window title. Outside that window the hotkey is not captured, so the key behaves normally.
+- **Variables** in Send and Type steps:
+  - `{{Date}}` and `{{Time}}`, or with a format: `{{Date:dd/MM/yyyy}}`, `{{Time:HH:mm:ss}}`.
+  - `{{Clipboard}}` pastes the clipboard text. Use a **Type** step for it, since Send treats `^ ! + #` as modifiers.
+  - `{{Counter}}` is a number that goes up after each run (`{{Counter:4}}` zero-pads to 0001). Set the next value in the editor.
+  - `{{Ask:Label}}` asks you for a value each time the macro starts, before it types anything. Cancel aborts the macro.
+- **Record...** captures what you type (and pauses of 0.4s or more) into steps. Stop with the panic key. Recording captures everything you type in any window, so don't type passwords.
+- **Import/Export** shares macros as a `.json` file. Imported macros whose hotkey is already in use get their hotkey cleared.
+- **Settings**: default key delay, panic key and *Start KeyMacro with Windows*.
+
 ## Safety
 
 - **Panic key** (default `Ctrl+Alt+Esc`, changeable in Settings) aborts a running macro.
@@ -45,9 +55,12 @@ lib/Store.ahk    load/save macros.json
 lib/Json.ahk     small JSON reader/writer
 lib/Runner.ahk   step execution, abort, hotkey registration
 lib/Gui.ahk      list, editor and settings windows
+lib/Recorder.ahk key recorder
+lib/Startup.ahk  start with Windows
 lib/Util.ahk     helpers
 ```
 
-## Not in v1
+## Building an exe
 
-Per-window scoping, variables (`{Date}`, counters) and a key recorder.
+`build.ps1` compiles `dist/KeyMacro.exe` (no AutoHotkey needed on the target PC). It needs
+[Ahk2Exe](https://github.com/AutoHotkey/Ahk2Exe/releases); pass `-Ahk2Exe <path>` if it is not in a standard location.

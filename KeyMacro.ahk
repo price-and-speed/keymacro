@@ -6,6 +6,8 @@ SendMode "Event"
 #Include lib\Json.ahk
 #Include lib\Store.ahk
 #Include lib\Runner.ahk
+#Include lib\Recorder.ahk
+#Include lib\Startup.ahk
 #Include lib\Gui.ahk
 
 Store.Load()
@@ -43,7 +45,10 @@ UpdateTray() {
 ; Needed to send keys into windows that are running as administrator.
 RestartAdmin() {
     try {
-        Run('*RunAs "' A_AhkPath '" "' A_ScriptFullPath '"')
+        if A_IsCompiled
+            Run('*RunAs "' A_ScriptFullPath '"')
+        else
+            Run('*RunAs "' A_AhkPath '" "' A_ScriptFullPath '"')
         ExitApp()
     }
 }
